@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>កម្មវិធីគណនា និងតាមដានអត្រាប្ដូរប្រាក់រៀលខ្មែរ (KHR)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Kantumruy Pro, Noto Sans Khmer & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Khmer:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- ភ្ជាប់ទៅកាន់ឯកសារ CSS -->
+    <link rel="stylesheet" href="style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['"Kantumruy Pro"', '"Noto Sans Khmer"', 'sans-serif'],
+                        sans: ['"Kantumruy Pro"', '"Noto Sans Khmer"', '"Plus Jakarta Sans"', 'sans-serif'],
+                        body: ['"Noto Sans Khmer"', '"Kantumruy Pro"', 'sans-serif'],
+                        num: ['"Plus Jakarta Sans"', '"Kantumruy Pro"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-100/80 text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Header / Navbar -->
+    <header class="bg-gradient-to-r from-slate-900 via-brand-900 to-teal-900 text-white shadow-lg sticky top-0 z-40 border-b border-white/10">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-500 text-slate-900 flex items-center justify-center shadow-lg shadow-amber-500/20">
+                    <span class="text-2xl font-extrabold font-display">៛</span>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold font-display tracking-tight flex items-center gap-2 leading-snug">
+                        អត្រាប្ដូរប្រាក់រៀលខ្មែរ
+                        <span class="hidden sm:inline-block text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-num">KHR FX</span>
+                    </h1>
+                    <p class="text-xs text-slate-300 khmer-body">ប្រព័ន្ធតាមដាន និងគណនាអត្រាប្ដូរប្រាក់អន្តរជាតិ</p>
+                </div>
+            </div>
+
+            <!-- Live Status, Font Switcher & Refresh -->
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <button id="font-toggle-btn" onclick="toggleFontStyle()" title="ប្ដូរម៉ូដពុម្ពអក្សរ" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 text-xs font-medium text-slate-100 flex items-center gap-1.5 transition active:scale-95">
+                    <span class="font-bold text-amber-300">កខ</span>
+                    <span id="font-style-label" class="hidden md:inline">Kantumruy</span>
+                </button>
+                <div id="status-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-white/10 backdrop-blur-md border border-white/15">
+                    <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span id="status-text">កំពុងភ្ជាប់...</span>
+                </div>
+                <button id="refresh-btn" onclick="fetchExchangeRates(true)" title="ធ្វើបច្ចុប្បន្នភាពអត្រាប្ដូរប្រាក់" class="p-2.5 sm:px-3.5 sm:py-2 rounded-xl bg-brand-600 hover:bg-brand-500 active:scale-95 transition shadow-md shadow-brand-950/30 flex items-center gap-1.5 text-xs font-medium text-white">
+                    <i data-lucide="refresh-cw" id="refresh-icon" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">ធ្វើបច្ចុប្បន្នភាព</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
+
+        <!-- Converter Card -->
+        <section class="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-200/80 p-5 sm:p-8 relative">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-6 pb-4 border-b border-slate-100">
+                <h2 class="text-base sm:text-lg font-bold font-display text-slate-800 flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                        <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                    </span>
+                    កម្មវិធីគណនាប្ដូរប្រាក់
+                </h2>
+                <span id="last-updated" class="text-xs text-slate-500 font-num bg-slate-100 px-3 py-1 rounded-full">បច្ចុប្បន្នភាព៖ --</span>
+            </div>
+
+            <!-- Quick Preset Amounts -->
+            <div class="mb-6">
+                <span class="text-xs font-medium text-slate-500 khmer-body block mb-2.5">ជ្រើសរើសចំនួនទឹកប្រាក់រហ័ស៖</span>
+                <div id="preset-container" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Input & Custom SVG Currency Selectors Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-11 gap-4 items-stretch">
+                
+                <!-- Amount & From Currency -->
+                <div class="lg:col-span-5 bg-slate-50/90 p-5 rounded-2xl border border-slate-200/90 focus-within:border-brand-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-brand-500/10 transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="amount-input" class="text-xs font-semibold text-slate-500">ចំនួនទឹកប្រាក់ (ពី)</label>
+                            <button type="button" onclick="setAmount(0)" class="text-[11px] text-slate-400 hover:text-rose-500 transition">សម្អាត</button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="amount-input" value="100000" min="0" step="any" oninput="calculateConversion()" placeholder="0.00" class="w-full bg-transparent text-2xl sm:text-3xl font-bold font-num text-slate-900 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Custom SVG Dropdown: FROM -->
+                    <div class="mt-4 pt-3.5 border-t border-slate-200/80 relative" id="from-dropdown-wrapper">
+                        <button type="button" onclick="toggleDropdown('from')" id="from-dropdown-btn" class="w-full bg-white hover:bg-slate-50 text-left rounded-xl px-3.5 py-2.5 border border-slate-200 shadow-sm flex items-center justify-between gap-2 transition focus:outline-none focus:border-brand-500">
+                            <div class="flex items-center gap-3 min-w-0" id="from-selected-display"></div>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                        </button>
+                        <div id="from-dropdown-menu" class="hidden absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-200 z-30 max-h-64 overflow-y-auto custom-scroll py-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- Swap Button -->
+                <div class="lg:col-span-1 flex items-center justify-center my-1 lg:my-0">
+                    <button type="button" id="swap-btn" onclick="swapCurrencies()" title="ប្ដូរទិសដៅរូបិយប័ណ្ណ" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-600 to-teal-700 hover:from-brand-500 hover:to-teal-600 text-white shadow-lg shadow-brand-600/25 hover:shadow-xl active:scale-90 transition-all duration-200 flex items-center justify-center group">
+                        <i data-lucide="repeat" class="w-5 h-5 group-hover:rotate-180 transition-transform duration-300"></i>
+                    </button>
+                </div>
+
+                <!-- Converted Result & To Currency -->
+                <div class="lg:col-span-5 bg-gradient-to-br from-brand-50/90 to-teal-50/70 p-5 rounded-2xl border border-brand-200/90 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="text-xs font-semibold text-brand-800">ទទួលបានប្រមាណ (ទៅ)</label>
+                            <button type="button" onclick="copyResult()" class="text-xs text-brand-700 hover:text-brand-900 bg-white/80 hover:bg-white shadow-sm border border-brand-200/60 flex items-center gap-1.5 font-medium px-2.5 py-1 rounded-lg transition active:scale-95">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span>ចម្លងលទ្ធផល</span>
+                            </button>
+                        </div>
+                        <div class="flex items-baseline gap-2 overflow-x-auto py-0.5">
+                            <span id="converted-output" class="text-2xl sm:text-3xl font-extrabold font-num text-brand-950 tracking-tight">24.69</span>
+                            <span id="target-code-label" class="text-sm font-bold font-num text-brand-700">USD</span>
+                        </div>
+                    </div>
+
+                    <!-- Custom SVG Dropdown: TO -->
+                    <div class="mt-4 pt-3.5 border-t border-brand-200/70 relative" id="to-dropdown-wrapper">
+                        <button type="button" onclick="toggleDropdown('to')" id="to-dropdown-btn" class="w-full bg-white hover:bg-slate-50 text-left rounded-xl px-3.5 py-2.5 border border-brand-200 shadow-sm flex items-center justify-between gap-2 transition focus:outline-none focus:border-brand-500">
+                            <div class="flex items-center gap-3 min-w-0" id="to-selected-display"></div>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                        </button>
+                        <div id="to-dropdown-menu" class="hidden absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-200 z-30 max-h-64 overflow-y-auto custom-scroll py-1.5"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Unit Exchange Rate Info Bar -->
+            <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+                <div class="flex items-center gap-2.5 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/70">
+                    <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+                    <span class="text-slate-500">អត្រាប្ដូរ៖</span>
+                    <span id="unit-rate-forward" class="font-num font-bold text-slate-800">1 KHR = 0.000247 USD</span>
+                </div>
+                <div id="unit-rate-inverse" class="font-num font-medium text-slate-600 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/70">
+                    1 USD = 4,050 KHR
+                </div>
+            </div>
+        </section>
+
+        <!-- Daily Market Watchlist Section -->
+        <section class="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-200/80 p-5 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold font-display text-slate-800 flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        </span>
+                        តារាងតាមដានអត្រាប្ដូរប្រាក់ប្រចាំថ្ងៃ (ធៀបនឹងប្រាក់រៀល)
+                    </h2>
+                    <p class="text-xs text-slate-500 khmer-body mt-1 ml-10">ចុចលើជួររូបិយប័ណ្ណណាមួយដើម្បីគណនាប្ដូរប្រាក់ភ្លាមៗ</p>
+                </div>
+
+                <!-- Search Filter -->
+                <div class="relative w-full sm:w-64">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-currency" oninput="renderWatchlist()" placeholder="ស្វែងរក (ឧ. USD, ថៃ, ចិន)..." class="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10 transition">
+                </div>
+            </div>
+
+            <!-- Responsive Table -->
+            <div class="overflow-x-auto rounded-2xl border border-slate-200/80">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50/90 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                            <th class="py-4 px-4 font-semibold">រូបិយប័ណ្ណ / ប្រទេស</th>
+                            <th class="py-4 px-4 font-semibold text-right">1 ឯកតាបរទេស = រៀល (KHR)</th>
+                            <th class="py-4 px-4 font-semibold text-right hidden sm:table-cell">10,000 ៛ = បរទេស</th>
+                            <th class="py-4 px-4 font-semibold text-center">សកម្មភាព</th>
+                        </tr>
+                    </thead>
+                    <tbody id="watchlist-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200/80 py-6 mt-8">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center text-xs text-slate-500 khmer-body space-y-1">
+            <p>ទិន្នន័យអត្រាប្ដូរប្រាក់ត្រូវបានធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិសម្រាប់ជាព័ត៌មានយោងប៉ុណ្ណោះ។</p>
+            <p class="text-slate-400">អត្រាជាក់ស្ដែងអាចប្រែប្រួលបន្តិចបន្តួចតាមធនាគារ ឬកន្លែងប្ដូរប្រាក់នីមួយៗ។</p>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-2xl border border-white/10 flex items-center gap-2.5">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toast-message">បានចម្លងទិន្នន័យជោគជ័យ!</span>
+        </div>
+    </div>
+
+    <!-- ភ្ជាប់ទៅកាន់ឯកសារ JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>
