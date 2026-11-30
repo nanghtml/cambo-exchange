@@ -1,0 +1,45 @@
+/* Refined Khmer & Numeric Typography */
+body {
+    font-feature-settings: "kern" 1, "liga" 1;
+    text-rendering: optimizeLegibility;
+}
+
+.font-num {
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.015em;
+}
+
+.khmer-body {
+    font-family: "Noto Sans Khmer", "Kantumruy Pro", sans-serif;
+    line-height: 1.75;
+}
+
+/* Classic Font Toggle State */
+body.font-classic {
+    font-family: "Noto Sans Khmer", "Plus Jakarta Sans", sans-serif;
+}
+
+body.font-classic h1,
+body.font-classic h2,
+body.font-classic button {
+    font-family: "Noto Sans Khmer", "Plus Jakarta Sans", sans-serif;
+}
+
+/* Custom scrollbar for dropdown */
+.custom-scroll::-webkit-scrollbar {
+    width: 6px;
+}
+
+.custom-scroll::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 8px;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 8px;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
